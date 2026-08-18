@@ -1,0 +1,12 @@
+# llama.cpp source & build artifacts
+llama.cpp/
+build/
+
+# Model files (large, download separately)
+*.gguf
+
+# macOS
+.DS_Store
+
+# logs
+*.log
