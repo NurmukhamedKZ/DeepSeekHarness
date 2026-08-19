@@ -6,7 +6,9 @@
 $ErrorActionPreference = "Stop"
 
 $url = "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/main/Qwen3.8-27B-Q4_K_M.gguf"
-$dir  = "$env:USERPROFILE\llama-pc"
+# Обязательно вне C: (на C: не хватает места). Переопределить: $env:MODEL_ROOT="E:\models"
+$modelRoot = if ($env:MODEL_ROOT) { $env:MODEL_ROOT } else { "D:\llama-pc" }
+$dir = Join-Path $modelRoot "models"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 $out  = Join-Path $dir "Qwen3.8-27B-Q4_K_M.gguf"
 

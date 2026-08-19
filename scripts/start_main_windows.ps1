@@ -7,7 +7,9 @@ $ErrorActionPreference = "Stop"
 
 $sha   = "af5172627d3513a7efed526b206dca9cd6536452"
 $server = "$env:USERPROFILE\llama-pc\llama.cpp-$sha\build\bin\Release\llama-server.exe"
-$model  = "$env:USERPROFILE\llama-pc\models\Qwen3.8-27B-Q4_K_M.gguf"
+# Модель хранится вне C: (на C: не хватает места). Переопределить: $env:MODEL_ROOT="E:\models"
+$modelRoot = if ($env:MODEL_ROOT) { $env:MODEL_ROOT } else { "D:\llama-pc" }
+$model  = Join-Path $modelRoot "models\Qwen3.8-27B-Q4_K_M.gguf"
 
 $macIp    = if ($env:MAC_IP) { $env:MAC_IP } else { "192.168.1.249" }
 $rpcPort  = if ($env:RPC_PORT) { $env:RPC_PORT } else { "50052" }

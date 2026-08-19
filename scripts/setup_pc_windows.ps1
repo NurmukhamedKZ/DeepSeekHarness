@@ -12,6 +12,24 @@
 # ============================================================
 $ErrorActionPreference = "Stop"
 
+# --- cmake: use PATH if present, otherwise fall back to the copy bundled with VS 2022 ---
+if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) {
+    $vsCmake = $null
+    $searchRoot = "C:\Program Files\Microsoft Visual Studio\2022"
+    if (-not (Test-Path $searchRoot)) {
+        $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+        $searchRoot = if (Test-Path $vsWhere) { & $vsWhere -latest -property installationPath } else { $null }
+    }
+    if ($searchRoot) {
+        $vsCmake = Get-ChildItem -LiteralPath $searchRoot -Recurse -Filter cmake.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match "CommonExtensions\\Microsoft\\CMake\\CMake\\bin" } |
+            Select-Object -First 1
+    }
+    if (-not $vsCmake) { throw "cmake not found. Install cmake >= 3.24 or run from VS 2022 'x64 Native Tools Command Prompt'." }
+    $env:Path = "$($vsCmake.DirectoryName);$env:Path"
+    Write-Host "Using VS-bundled cmake: $($vsCmake.FullName)"
+}
+
 $sha = "af5172627d3513a7efed526b206dca9cd6536452"
 $work = "$env:USERPROFILE\llama-pc"
 $src  = "$work\llama.cpp-$sha"
@@ -30,6 +48,8 @@ if (-not (Test-Path $src)) {
 
 Set-Location $src
 Write-Host "[2/3] Configuring (CUDA + RPC, Release) ..."
+# Optional: -DCMAKE_CUDA_ARCHITECTURES=86 compiles only for this GPU (RTX 3060, sm_86)
+# and cuts the CUDA build ~7x (default builds for 7 architectures). Add it if your GPU matches.
 cmake -B build -DGGML_CUDA=ON -DGGML_RPC=ON -DCMAKE_BUILD_TYPE=Release
 if ($LASTEXITCODE -ne 0) { throw "cmake configure failed" }
 
